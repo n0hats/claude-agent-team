@@ -1,0 +1,10 @@
+.env
+*.backup
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+.venv/
+venv/
+*.log
+*.pid
