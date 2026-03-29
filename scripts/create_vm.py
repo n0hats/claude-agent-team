@@ -261,8 +261,8 @@ def import_disk():
 
         if has_snippets:
             sftp = client.open_sftp()
-            with sftp.file(f"{snippet_dir}/{snippet_name}", "w") as f:
-                f.write(cloud_init_userdata())
+            with sftp.file(f"{snippet_dir}/{snippet_name}", "wb") as f:
+                f.write(cloud_init_userdata().encode("utf-8"))
             sftp.close()
             ssh_run(client, f"qm set {VM_ID} --cicustom 'user=local:snippets/{snippet_name}'")
             print("  Cloud-init userdata attached.")
