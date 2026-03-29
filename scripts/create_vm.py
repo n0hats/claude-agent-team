@@ -301,35 +301,37 @@ packages:
   - python3-pip
   - python3-venv
 
+write_files:
+  - path: /home/{VM_SSH_USER}/.claude.json
+    owner: {VM_SSH_USER}:{VM_SSH_USER}
+    permissions: '0644'
+    content: |
+      {{
+        "env": {{
+          "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1"
+        }},
+        "teammateMode": "in-process"
+      }}
+  - path: /home/{VM_SSH_USER}/start-team.sh
+    owner: {VM_SSH_USER}:{VM_SSH_USER}
+    permissions: '0755'
+    content: |
+      #!/bin/bash
+      SESSION="agent-team"
+      if tmux has-session -t $SESSION 2>/dev/null; then
+        tmux attach -t $SESSION
+      else
+        tmux new-session -d -s $SESSION -n "claude"
+        tmux send-keys -t $SESSION:claude "cd ~/projects && claude" Enter
+        tmux attach -t $SESSION
+      fi
+
 runcmd:
   - systemctl enable --now qemu-guest-agent
   - curl -fsSL https://deb.nodesource.com/setup_20.x | bash -
   - apt-get install -y nodejs
   - npm install -g @anthropic-ai/claude-code
-  - mkdir -p /home/{VM_SSH_USER}/.claude /home/{VM_SSH_USER}/projects
-  - |
-    cat > /home/{VM_SSH_USER}/.claude.json << 'EOF'
-    {{
-      "env": {{
-        "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1"
-      }},
-      "teammateMode": "in-process"
-    }}
-    EOF
-  - |
-    cat > /home/{VM_SSH_USER}/start-team.sh << 'EOF'
-    #!/bin/bash
-    SESSION="agent-team"
-    if tmux has-session -t $SESSION 2>/dev/null; then
-      tmux attach -t $SESSION
-    else
-      tmux new-session -d -s $SESSION -n "claude"
-      tmux send-keys -t $SESSION:claude "cd ~/projects && claude" Enter
-      tmux attach -t $SESSION
-    fi
-    EOF
-  - chmod +x /home/{VM_SSH_USER}/start-team.sh
-  - chown -R {VM_SSH_USER}:{VM_SSH_USER} /home/{VM_SSH_USER}
+  - mkdir -p /home/{VM_SSH_USER}/projects
   - ufw allow 22/tcp
   - ufw --force enable
 
