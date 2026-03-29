@@ -323,7 +323,9 @@ runcmd:
     if tmux has-session -t $SESSION 2>/dev/null; then
       tmux attach -t $SESSION
     else
-      tmux new-session -s $SESSION
+      tmux new-session -d -s $SESSION -n "claude"
+      tmux send-keys -t $SESSION:claude "cd ~/projects && claude" Enter
+      tmux attach -t $SESSION
     fi
     EOF
   - chmod +x /home/{VM_SSH_USER}/start-team.sh
